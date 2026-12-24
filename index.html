@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Carlos Runque" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#15803d" />
+  <link rel="manifest" href="manifest.json" />
   <title>Carlos Runque · Proveedores</title>
   <style>
     :root {
@@ -425,7 +427,6 @@
   </header>
 
   <main class="container">
-    <!-- 1. INICIO -->
     <section id="secInicio">
       <div class="kpi-grid">
         <div class="kpi highlight">
@@ -462,7 +463,6 @@
       </div>
     </section>
 
-    <!-- 2. REGISTROS -->
     <section id="secRegistros" class="hidden">
       <div class="card">
         <div class="card-head">
@@ -528,7 +528,6 @@
       <div id="lista" class="list"></div>
     </section>
 
-    <!-- 3. FILTROS -->
     <section id="secFiltros" class="hidden">
       <div class="card">
         <div class="card-head">
@@ -558,7 +557,6 @@
       <div id="listaFiltrada" class="list"></div>
     </section>
 
-    <!-- 4. NUEVO PROVEEDOR -->
     <section id="secNuevo" class="hidden">
       <div class="card">
         <div class="card-head">
@@ -617,6 +615,9 @@
   </nav>
 
   <script>
+    const API_URL = 'PEGA_AQUI_TU_URL_EXEC_DE_APPS_SCRIPT';
+    const API_TOKEN = 'CR_TOKEN_CAMBIAME_2026';
+
     const STORAGE_KEY = 'carlos_runque_registros_v1';
     const PROV_STORAGE_KEY = 'carlos_runque_proveedores_v1';
     const PROV_HIDDEN_KEY = 'carlos_runque_proveedores_ocultos_v1';
@@ -631,6 +632,28 @@
 
     function esAppsScript() {
       return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function tieneApiExterna() {
+      return Boolean(API_URL && API_URL.startsWith('https://') && !API_URL.includes('PEGA_AQUI_'));
+    }
+
+    async function apiGetList() {
+      const res = await fetch(`${API_URL}?action=list&token=${encodeURIComponent(API_TOKEN)}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Error al leer');
+      return Array.isArray(json.data) ? json.data : [];
+    }
+
+    async function apiPost(body) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...body, token: API_TOKEN })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Error al guardar');
+      return json;
     }
 
     function setTabActiva(tab) {
@@ -672,6 +695,7 @@
       proveedoresExtra = JSON.parse(localStorage.getItem(PROV_STORAGE_KEY) || '[]');
       proveedoresOcultos = JSON.parse(localStorage.getItem(PROV_HIDDEN_KEY) || '[]');
       setOcupado(true, 'Sincronizando datos...');
+
       if (esAppsScript()) {
         google.script.run
           .withSuccessHandler((data) => {
@@ -687,9 +711,23 @@
             cargarLocal('Sin conexión · Respaldo local');
           })
           .getRegistros();
+      } else if (tieneApiExterna()) {
+        apiGetList()
+          .then((data) => {
+            registros = data;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+            setOcupado(false, 'Conectado');
+            poblarListas();
+            renderAll();
+          })
+          .catch((err) => {
+            console.error(err);
+            setOcupado(false);
+            cargarLocal('Sin conexión · Respaldo local');
+          });
       } else {
         setOcupado(false);
-        cargarLocal('Modo local (vista previa)');
+        cargarLocal('Modo local (configura API_URL)');
       }
     }
 
@@ -955,6 +993,15 @@
             alert('No se pudo guardar en Google Sheets.');
           })
           .guardarRegistro(payload);
+      } else if (tieneApiExterna()) {
+        setOcupado(true, 'Guardando trabajo...');
+        apiPost({ action: 'save', payload })
+          .then(() => cargarDatos())
+          .catch((err) => {
+            console.error(err);
+            setOcupado(false, 'Error al guardar');
+            alert('No se pudo guardar en Google Sheets.');
+          });
       } else {
         if (payload.row) {
           const idx = registros.findIndex(r => Number(r.row) === Number(payload.row));
@@ -1017,6 +1064,11 @@
           .withSuccessHandler(() => cargarDatos())
           .withFailureHandler(() => setOcupado(false, 'Error al actualizar'))
           .actualizarEstadoPago(rowId, nuevo);
+      } else if (tieneApiExterna()) {
+        setOcupado(true, 'Actualizando pago...');
+        apiPost({ action: 'toggle', row: rowId, estadoPago: nuevo })
+          .then(() => cargarDatos())
+          .catch(() => setOcupado(false, 'Error al actualizar'));
       } else {
         reg.estadoPago = nuevo;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
@@ -1032,6 +1084,11 @@
           .withSuccessHandler(() => cargarDatos())
           .withFailureHandler(() => setOcupado(false, 'Error al eliminar'))
           .eliminarRegistro(rowId);
+      } else if (tieneApiExterna()) {
+        setOcupado(true, 'Eliminando trabajo...');
+        apiPost({ action: 'delete', row: rowId })
+          .then(() => cargarDatos())
+          .catch(() => setOcupado(false, 'Error al eliminar'));
       } else {
         registros = registros.filter(r => Number(r.row) !== Number(rowId));
         localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
