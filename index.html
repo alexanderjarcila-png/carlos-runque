@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Carlos Runque" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Carlos Runque · Proveedores</title>
+  <style>
+    :root {
+      --bg: #eef7f1;
+      --surface: #ffffff;
+      --surface-soft: #f0fdf4;
+      --green-950: #052e16;
+      --green-900: #14532d;
+      --green-700: #15803d;
+      --green-600: #16a34a;
+      --green-200: #bbf7d0;
+      --green-100: #dcfce7;
+      --border: #bfe8cd;
+      --muted: #4b6b58;
+      --pending-bg: #fef9c3;
+      --pending-text: #713f12;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tabbar-h: 66px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--green-950);
+      padding-bottom: calc(var(--tabbar-h) + 20px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      color: #fff;
+      padding: calc(14px + var(--safe-top)) 16px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(20, 83, 45, 0.22);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #dcfce7;
+    }
+
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+    .topbar p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+
+    .sync-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.34);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sync-btn:disabled { opacity: 0.6; cursor: default; }
+
+    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 13px;
+    }
+    .kpi span { font-size: 11px; color: var(--muted); font-weight: 600; display: block; }
+    .kpi strong { font-size: 18px; color: var(--green-900); display: block; margin-top: 4px; }
+    .kpi.highlight { background: var(--green-100); border-color: var(--green-600); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-head h2 { margin: 0; font-size: 16px; color: var(--green-900); }
+
+    .btn-primary-sm {
+      background: var(--green-700);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--green-100);
+      font-size: 13px;
+    }
+    .summary-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .summary-row strong { color: var(--green-900); }
+
+    .prov-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-del-prov {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .search {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 15px;
+      color: var(--green-950);
+      outline: none;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    select, input {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      line-height: 1.2;
+      color: var(--green-950);
+      font-family: inherit;
+    }
+
+    input[type="date"],
+    input[type="month"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 10px;
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--green-950);
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .fecha-mes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    .filter-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: 0;
+      color: var(--green-700);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .provider { font-size: 15px; font-weight: 700; color: var(--green-950); }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .badge.pagado { background: var(--green-200); color: var(--green-900); }
+    .badge.pendiente { background: var(--pending-bg); color: var(--pending-text); }
+
+    .amounts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--green-100);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .amounts strong { display: block; font-size: 15px; color: var(--green-900); margin-top: 2px; }
+
+    .item-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-sm {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--green-900);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-sm.danger { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
+
+    .field { margin-bottom: 10px; min-width: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .preview-box {
+      background: var(--green-100);
+      border: 1px solid var(--green-600);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin: 10px 0 14px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preview-box strong { font-size: 16px; color: var(--green-900); }
+
+    .form-actions { display: flex; gap: 8px; }
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-save {
+      flex: 2;
+      padding: 12px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--green-700);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save:disabled { opacity: 0.6; }
+
+    .toast {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--green-900);
+      background: var(--green-100);
+      border: 1px solid var(--green-200);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .hidden { display: none; }
+
+    .tabbar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      z-index: 100;
+    }
+
+    .tabbar-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tab-btn.active {
+      color: var(--green-700);
+      background: var(--green-100);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 21a1 1 0 0 1-1-1v-5.3c-3.8-.3-6.8-2.9-7-6.7a1 1 0 0 1 1-1.05c3.4 0 5.9 1.6 7 4.2 1.1-3.8 3.9-6.6 7.8-7.1a1 1 0 0 1 1.12 1.08C20.5 11.7 17.3 14.4 13 14.7V20a1 1 0 0 1-1 1z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Carlos Runque</h1>
+        <p id="syncStatus">Proveedores · Ganancia 5%</p>
+      </div>
+    </div>
+    <button id="syncBtn" class="sync-btn" onclick="cargarDatos()">Sincronizar</button>
+  </header>
+
+  <main class="container">
+    <!-- 1. INICIO -->
+    <section id="secInicio">
+      <div class="kpi-grid">
+        <div class="kpi highlight">
+          <span>Ganancia Total (5%)</span>
+          <strong id="kpiGanancia">$0</strong>
+        </div>
+        <div class="kpi">
+          <span>Pagado (5%)</span>
+          <strong id="kpiPagado">$0</strong>
+        </div>
+        <div class="kpi">
+          <span>Pendiente (5%)</span>
+          <strong id="kpiPendiente">$0</strong>
+        </div>
+        <div class="kpi">
+          <span>Monto Neto</span>
+          <strong id="kpiNeto">$0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Resumen por proveedor</h2>
+          <span id="resumenCount" style="font-size:12px;color:var(--muted)">0</span>
+        </div>
+        <div id="resumenProveedores"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Resumen por mes</h2>
+        </div>
+        <div id="resumenMeses"></div>
+      </div>
+    </section>
+
+    <!-- 2. REGISTROS -->
+    <section id="secRegistros" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2>Trabajos registrados</h2>
+          <button type="button" class="btn-primary-sm" onclick="abrirFormTrabajo()">+ Agregar trabajo</button>
+        </div>
+        <div id="contadorRegistros" style="font-size:12px;color:var(--muted)">0 trabajos</div>
+      </div>
+
+      <div id="formTrabajoBox" class="card hidden">
+        <div class="card-head">
+          <h2 id="formTrabajoTitle">Nuevo trabajo</h2>
+          <button type="button" class="clear-btn" onclick="cerrarFormTrabajo()">Cerrar</button>
+        </div>
+        <form id="formTrabajo" onsubmit="guardarTrabajo(event)">
+          <input type="hidden" id="rowId" />
+
+          <div class="fecha-mes-grid">
+            <div class="field">
+              <label for="fecha">Fecha</label>
+              <input type="date" id="fecha" required />
+            </div>
+            <div class="field">
+              <label for="mesGanancia">Mes de ganancia</label>
+              <input type="month" id="mesGanancia" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="proveedorTrabajo">Proveedor</label>
+            <select id="proveedorTrabajo" required></select>
+          </div>
+          <div class="field">
+            <label for="trabajo">Trabajo realizado</label>
+            <input type="text" id="trabajo" required placeholder="Ej: Instalación eléctrica" />
+          </div>
+          <div class="field">
+            <label for="lugar">Lugar</label>
+            <input type="text" id="lugar" required placeholder="Ej: Lo Prado" />
+          </div>
+          <div class="field">
+            <label for="montoNeto">Monto neto</label>
+            <input type="number" step="0.01" min="0" id="montoNeto" required oninput="actualizarPreview()" />
+          </div>
+          <div class="field">
+            <label for="estadoPago">Estado de pago</label>
+            <select id="estadoPago">
+              <option value="Pendiente">Pendiente</option>
+              <option value="Pagado">Pagado</option>
+            </select>
+          </div>
+          <div class="preview-box">
+            <span>Ganancia estimada (5%)</span>
+            <strong id="previewGanancia">$0</strong>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" onclick="cerrarFormTrabajo()">Cancelar</button>
+            <button type="submit" id="btnGuardarTrabajo" class="btn-save">Guardar trabajo</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="lista" class="list"></div>
+    </section>
+
+    <!-- 3. FILTROS -->
+    <section id="secFiltros" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2>Filtrar trabajos</h2>
+          <button type="button" class="clear-btn" onclick="limpiarFiltros()">Limpiar</button>
+        </div>
+        <input id="q" class="search" type="search" placeholder="Buscar trabajo o lugar..." oninput="renderFiltros()" />
+        <div class="filters-grid">
+          <select id="fMes" onchange="renderFiltros()">
+            <option value="TODOS">Mes: Todos</option>
+          </select>
+          <select id="fEstado" onchange="renderFiltros()">
+            <option value="TODOS">Estado: Todos</option>
+            <option value="Pagado">Pagado</option>
+            <option value="Pendiente">Pendiente</option>
+          </select>
+          <select id="fProveedor" class="full" onchange="renderFiltros()">
+            <option value="TODOS">Proveedor: Todos</option>
+          </select>
+        </div>
+        <div class="filter-footer">
+          <span id="contadorFiltrados">0 resultados</span>
+          <strong id="totalFiltradoGanancia" style="color:var(--green-900)">$0</strong>
+        </div>
+      </div>
+
+      <div id="listaFiltrada" class="list"></div>
+    </section>
+
+    <!-- 4. NUEVO PROVEEDOR -->
+    <section id="secNuevo" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2>Nuevo proveedor</h2>
+        </div>
+        <form id="formProveedor" onsubmit="guardarNuevoProveedor(event)">
+          <div class="field">
+            <label for="provNombre">Nombre del proveedor *</label>
+            <input type="text" id="provNombre" required placeholder="Ej: Constructora Sur SpA" />
+          </div>
+          <div class="field">
+            <label for="provLugar">Lugar habitual (opcional)</label>
+            <input type="text" id="provLugar" placeholder="Ej: Lo Prado" />
+          </div>
+          <div class="field">
+            <label for="provContacto">Teléfono o contacto (opcional)</label>
+            <input type="text" id="provContacto" placeholder="Ej: +56 9 ..." />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btnGuardarProv" class="btn-save">Guardar proveedor</button>
+          </div>
+          <div id="provMsg" class="toast hidden"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Proveedores registrados</h2>
+          <button id="btnRestaurarProv" type="button" class="clear-btn hidden" onclick="restaurarProveedores()">Restaurar</button>
+        </div>
+        <div id="listaProveedores"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Navegación principal">
+    <div class="tabbar-inner">
+      <button id="tab-inicio" class="tab-btn active" type="button" onclick="irTab('inicio')">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button id="tab-registros" class="tab-btn" type="button" onclick="irTab('registros')">
+        <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>Registros</span>
+      </button>
+      <button id="tab-filtros" class="tab-btn" type="button" onclick="irTab('filtros')">
+        <svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/></svg>
+        <span>Filtros</span>
+      </button>
+      <button id="tab-nuevo" class="tab-btn" type="button" onclick="irTab('nuevo')">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Nuevo</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'carlos_runque_registros_v1';
+    const PROV_STORAGE_KEY = 'carlos_runque_proveedores_v1';
+    const PROV_HIDDEN_KEY = 'carlos_runque_proveedores_ocultos_v1';
+    let registros = [];
+    let proveedoresExtra = [];
+    let proveedoresOcultos = [];
+    let ocupado = false;
+
+    const fmtMoney = (n) => new Intl.NumberFormat('es-CL', {
+      style: 'currency', currency: 'CLP', maximumFractionDigits: 0
+    }).format(Number(n) || 0);
+
+    function esAppsScript() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function setTabActiva(tab) {
+      ['inicio', 'registros', 'filtros', 'nuevo'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle('active', t === tab);
+      });
+    }
+
+    function irTab(tab) {
+      setTabActiva(tab);
+      document.getElementById('secInicio').classList.toggle('hidden', tab !== 'inicio');
+      document.getElementById('secRegistros').classList.toggle('hidden', tab !== 'registros');
+      document.getElementById('secFiltros').classList.toggle('hidden', tab !== 'filtros');
+      document.getElementById('secNuevo').classList.toggle('hidden', tab !== 'nuevo');
+
+      if (tab === 'filtros') renderFiltros();
+      if (tab === 'nuevo') renderProveedores();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function setOcupado(estado, texto) {
+      ocupado = estado;
+      document.getElementById('syncBtn').disabled = estado;
+      document.getElementById('btnGuardarTrabajo').disabled = estado;
+      document.getElementById('btnGuardarProv').disabled = estado;
+      if (texto) document.getElementById('syncStatus').textContent = texto;
+    }
+
+    function formatMesLabel(ym) {
+      const match = /^(\d{4})-(\d{2})$/.exec(String(ym || '').trim());
+      if (!match) return ym;
+      const fecha = new Date(Number(match[1]), Number(match[2]) - 1, 1);
+      const mesCorto = fecha.toLocaleDateString('es-CL', { month: 'short' }).replace('.', '');
+      return `${ym} (${mesCorto} ${match[1]})`;
+    }
+
+    function cargarDatos() {
+      proveedoresExtra = JSON.parse(localStorage.getItem(PROV_STORAGE_KEY) || '[]');
+      proveedoresOcultos = JSON.parse(localStorage.getItem(PROV_HIDDEN_KEY) || '[]');
+      setOcupado(true, 'Sincronizando datos...');
+      if (esAppsScript()) {
+        google.script.run
+          .withSuccessHandler((data) => {
+            registros = Array.isArray(data) ? data : [];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+            setOcupado(false, 'Conectado');
+            poblarListas();
+            renderAll();
+          })
+          .withFailureHandler((err) => {
+            console.error(err);
+            setOcupado(false);
+            cargarLocal('Sin conexión · Respaldo local');
+          })
+          .getRegistros();
+      } else {
+        setOcupado(false);
+        cargarLocal('Modo local (vista previa)');
+      }
+    }
+
+    function cargarLocal(msg) {
+      registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      document.getElementById('syncStatus').textContent = msg;
+      poblarListas();
+      renderAll();
+    }
+
+    function getProveedoresUnicos() {
+      const ocultosSet = new Set(proveedoresOcultos.map(x => String(x).toLowerCase()));
+      return [...new Set([
+        ...proveedoresExtra.map(p => p.nombre),
+        ...registros.map(r => r.proveedor)
+      ].map(s => String(s || '').trim()).filter(Boolean))]
+        .filter(p => !ocultosSet.has(p.toLowerCase()))
+        .sort();
+    }
+
+    function poblarListas() {
+      const provs = getProveedoresUnicos();
+      const meses = [...new Set(registros.map(r => r.mesGanancia).filter(Boolean))].sort();
+
+      const fMes = document.getElementById('fMes');
+      const fProv = document.getElementById('fProveedor');
+      const selProvTrabajo = document.getElementById('proveedorTrabajo');
+
+      const mesActual = fMes.value;
+      const provActual = fProv.value;
+      const provTrabajoActual = selProvTrabajo.value;
+
+      fMes.innerHTML = '<option value="TODOS">Mes: Todos</option>' +
+        meses.map(m => `<option value="${escapeAttr(m)}">${escapeHtml(formatMesLabel(m))}</option>`).join('');
+      fProv.innerHTML = '<option value="TODOS">Proveedor: Todos</option>' +
+        provs.map(p => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('');
+      selProvTrabajo.innerHTML = '<option value="">Selecciona proveedor...</option>' +
+        provs.map(p => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('');
+
+      if (meses.includes(mesActual)) fMes.value = mesActual;
+      if (provs.includes(provActual)) fProv.value = provActual;
+      if (provs.includes(provTrabajoActual)) selProvTrabajo.value = provTrabajoActual;
+    }
+
+    function getRegistrosOrdenadosAsc() {
+      return [...registros].sort((a, b) => Number(a.row || 0) - Number(b.row || 0));
+    }
+
+    function renderAll() {
+      renderInicio();
+      renderRegistros();
+      renderFiltros();
+      renderProveedores();
+    }
+
+    function renderInicio() {
+      let neto = 0, ganancia = 0, pagado = 0, pendiente = 0;
+      const porProv = {};
+      const porMes = {};
+
+      registros.forEach(r => {
+        const m = Number(r.montoNeto) || 0;
+        const g = m * 0.05;
+        neto += m;
+        ganancia += g;
+        if (r.estadoPago === 'Pagado') pagado += g;
+        else pendiente += g;
+
+        const p = r.proveedor || 'Sin proveedor';
+        porProv[p] = (porProv[p] || 0) + g;
+
+        const mes = r.mesGanancia || 'Sin mes';
+        porMes[mes] = (porMes[mes] || 0) + g;
+      });
+
+      document.getElementById('kpiGanancia').textContent = fmtMoney(ganancia);
+      document.getElementById('kpiPagado').textContent = fmtMoney(pagado);
+      document.getElementById('kpiPendiente').textContent = fmtMoney(pendiente);
+      document.getElementById('kpiNeto').textContent = fmtMoney(neto);
+
+      const provEntries = Object.entries(porProv).sort((a, b) => b[1] - a[1]);
+      document.getElementById('resumenCount').textContent = `${provEntries.length} proveedores`;
+      document.getElementById('resumenProveedores').innerHTML = provEntries.length
+        ? provEntries.map(([k, v]) => `<div class="summary-row"><span>${escapeHtml(k)}</span><strong>${fmtMoney(v)}</strong></div>`).join('')
+        : '<div style="font-size:13px;color:var(--muted)">Sin datos todavía.</div>';
+
+      const mesEntries = Object.entries(porMes).sort((a, b) => a[0].localeCompare(b[0]));
+      document.getElementById('resumenMeses').innerHTML = mesEntries.length
+        ? mesEntries.map(([k, v]) => `<div class="summary-row"><span>${escapeHtml(formatMesLabel(k))}</span><strong>${fmtMoney(v)}</strong></div>`).join('')
+        : '<div style="font-size:13px;color:var(--muted)">Sin meses registrados.</div>';
+    }
+
+    function tarjetaTrabajo(r) {
+      const g = (Number(r.montoNeto) || 0) * 0.05;
+      const esPagado = r.estadoPago === 'Pagado';
+      const rowId = Number(r.row);
+      return `
+        <article class="item">
+          <div class="item-top">
+            <div>
+              <div class="provider">${escapeHtml(r.trabajo)}</div>
+              <div class="meta">${escapeHtml(r.proveedor)} · ${escapeHtml(r.lugar)}</div>
+              <div class="meta">Fecha: ${escapeHtml(r.fecha)} · Mes: <strong>${escapeHtml(r.mesGanancia)}</strong></div>
+            </div>
+            <button class="badge ${esPagado ? 'pagado' : 'pendiente'}" onclick="toggleEstado(${rowId})">
+              ${escapeHtml(r.estadoPago)}
+            </button>
+          </div>
+          <div class="amounts">
+            <div><span>Monto neto</span><strong>${fmtMoney(r.montoNeto)}</strong></div>
+            <div><span>Ganancia (5%)</span><strong>${fmtMoney(g)}</strong></div>
+          </div>
+          <div class="item-actions">
+            <button class="btn-sm" onclick="editarTrabajo(${rowId})">Editar</button>
+            <button class="btn-sm danger" onclick="borrarTrabajo(${rowId})">Eliminar</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderRegistros() {
+      const items = getRegistrosOrdenadosAsc();
+      document.getElementById('contadorRegistros').textContent =
+        `${items.length} ${items.length === 1 ? 'trabajo registrado' : 'trabajos registrados'} (último al final)`;
+      const lista = document.getElementById('lista');
+      lista.innerHTML = items.length
+        ? items.map(tarjetaTrabajo).join('')
+        : '<div class="card" style="text-align:center;color:var(--muted)">Aún no hay trabajos registrados.</div>';
+    }
+
+    function limpiarFiltros() {
+      document.getElementById('q').value = '';
+      document.getElementById('fMes').value = 'TODOS';
+      document.getElementById('fEstado').value = 'TODOS';
+      document.getElementById('fProveedor').value = 'TODOS';
+      renderFiltros();
+    }
+
+    function renderFiltros() {
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const mes = document.getElementById('fMes').value;
+      const estado = document.getElementById('fEstado').value;
+      const prov = document.getElementById('fProveedor').value;
+
+      const filtrados = getRegistrosOrdenadosAsc().filter(r => {
+        if (mes !== 'TODOS' && r.mesGanancia !== mes) return false;
+        if (estado !== 'TODOS' && r.estadoPago !== estado) return false;
+        if (prov !== 'TODOS' && r.proveedor !== prov) return false;
+        if (q) {
+          const txt = `${r.proveedor} ${r.trabajo} ${r.lugar}`.toLowerCase();
+          if (!txt.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const totalG = filtrados.reduce((acc, r) => acc + (Number(r.montoNeto) || 0) * 0.05, 0);
+      document.getElementById('contadorFiltrados').textContent = `${filtrados.length} resultados`;
+      document.getElementById('totalFiltradoGanancia').textContent = fmtMoney(totalG);
+      document.getElementById('listaFiltrada').innerHTML = filtrados.length
+        ? filtrados.map(tarjetaTrabajo).join('')
+        : '<div class="card" style="text-align:center;color:var(--muted)">No hay trabajos con ese filtro.</div>';
+    }
+
+    function renderProveedores() {
+      const provs = getProveedoresUnicos();
+      const btnRest = document.getElementById('btnRestaurarProv');
+      btnRest.classList.toggle('hidden', proveedoresOcultos.length === 0);
+
+      document.getElementById('listaProveedores').innerHTML = provs.length
+        ? provs.map(p => {
+            const extra = proveedoresExtra.find(x => x.nombre.toLowerCase() === p.toLowerCase());
+            const detalle = [extra?.lugar, extra?.contacto].filter(Boolean).join(' · ');
+            return `
+              <div class="summary-row">
+                <div>
+                  <strong>${escapeHtml(p)}</strong>
+                  ${detalle ? `<div class="meta">${escapeHtml(detalle)}</div>` : ''}
+                </div>
+                <div class="prov-row-actions">
+                  <button type="button" class="btn-del-prov" onclick="eliminarProveedor('${escapeAttr(p)}')">Eliminar</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<div style="font-size:13px;color:var(--muted)">Sin proveedores aún.</div>';
+    }
+
+    function eliminarProveedor(nombre) {
+      if (!confirm(`¿Eliminar "${nombre}" de la lista de proveedores?`)) return;
+      proveedoresExtra = proveedoresExtra.filter(p => p.nombre.toLowerCase() !== String(nombre).toLowerCase());
+      localStorage.setItem(PROV_STORAGE_KEY, JSON.stringify(proveedoresExtra));
+
+      if (!proveedoresOcultos.some(x => String(x).toLowerCase() === String(nombre).toLowerCase())) {
+        proveedoresOcultos.push(nombre);
+        localStorage.setItem(PROV_HIDDEN_KEY, JSON.stringify(proveedoresOcultos));
+      }
+
+      poblarListas();
+      renderProveedores();
+      const msg = document.getElementById('provMsg');
+      msg.textContent = `Proveedor "${nombre}" eliminado de la lista.`;
+      msg.classList.remove('hidden');
+    }
+
+    function restaurarProveedores() {
+      proveedoresOcultos = [];
+      localStorage.setItem(PROV_HIDDEN_KEY, JSON.stringify(proveedoresOcultos));
+      poblarListas();
+      renderProveedores();
+      const msg = document.getElementById('provMsg');
+      msg.textContent = 'Proveedores ocultos restaurados.';
+      msg.classList.remove('hidden');
+    }
+
+    function abrirFormTrabajo(reg = null) {
+      poblarListas();
+      document.getElementById('formTrabajoTitle').textContent = reg ? 'Editar trabajo' : 'Nuevo trabajo';
+      document.getElementById('rowId').value = reg ? (reg.row || '') : '';
+      document.getElementById('fecha').value = reg ? reg.fecha : new Date().toISOString().slice(0, 10);
+      document.getElementById('mesGanancia').value = reg ? reg.mesGanancia : new Date().toISOString().slice(0, 7);
+      document.getElementById('proveedorTrabajo').value = reg ? reg.proveedor : '';
+      document.getElementById('trabajo').value = reg ? reg.trabajo : '';
+      document.getElementById('lugar').value = reg ? reg.lugar : '';
+      document.getElementById('montoNeto').value = reg ? reg.montoNeto : '';
+      document.getElementById('estadoPago').value = reg ? reg.estadoPago : 'Pendiente';
+      actualizarPreview();
+      document.getElementById('formTrabajoBox').classList.remove('hidden');
+    }
+
+    function cerrarFormTrabajo() {
+      document.getElementById('formTrabajoBox').classList.add('hidden');
+    }
+
+    function actualizarPreview() {
+      const monto = Number(document.getElementById('montoNeto').value) || 0;
+      document.getElementById('previewGanancia').textContent = fmtMoney(monto * 0.05);
+    }
+
+    function guardarTrabajo(e) {
+      e.preventDefault();
+      if (ocupado) return;
+
+      const rowVal = document.getElementById('rowId').value;
+      const payload = {
+        row: rowVal ? Number(rowVal) : null,
+        fecha: document.getElementById('fecha').value,
+        proveedor: document.getElementById('proveedorTrabajo').value.trim(),
+        trabajo: document.getElementById('trabajo').value.trim(),
+        lugar: document.getElementById('lugar').value.trim(),
+        montoNeto: Number(document.getElementById('montoNeto').value) || 0,
+        mesGanancia: document.getElementById('mesGanancia').value,
+        estadoPago: document.getElementById('estadoPago').value
+      };
+      payload.ganancia = payload.montoNeto * 0.05;
+
+      cerrarFormTrabajo();
+      if (esAppsScript()) {
+        setOcupado(true, 'Guardando trabajo...');
+        google.script.run
+          .withSuccessHandler(() => cargarDatos())
+          .withFailureHandler(() => {
+            setOcupado(false, 'Error al guardar');
+            alert('No se pudo guardar en Google Sheets.');
+          })
+          .guardarRegistro(payload);
+      } else {
+        if (payload.row) {
+          const idx = registros.findIndex(r => Number(r.row) === Number(payload.row));
+          if (idx >= 0) registros[idx] = payload;
+        } else {
+          const maxRow = registros.reduce((acc, r) => Math.max(acc, Number(r.row) || 2), 2);
+          payload.row = maxRow + 1;
+          registros.push(payload);
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+        poblarListas();
+        renderAll();
+      }
+    }
+
+    function guardarNuevoProveedor(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('provNombre').value.trim();
+      if (!nombre) return;
+
+      const lugar = document.getElementById('provLugar').value.trim();
+      const contacto = document.getElementById('provContacto').value.trim();
+
+      proveedoresOcultos = proveedoresOcultos.filter(x => String(x).toLowerCase() !== nombre.toLowerCase());
+      localStorage.setItem(PROV_HIDDEN_KEY, JSON.stringify(proveedoresOcultos));
+
+      const idx = proveedoresExtra.findIndex(p => p.nombre.toLowerCase() === nombre.toLowerCase());
+      if (idx >= 0) {
+        proveedoresExtra[idx] = { nombre, lugar, contacto };
+      } else {
+        proveedoresExtra.push({ nombre, lugar, contacto });
+      }
+      localStorage.setItem(PROV_STORAGE_KEY, JSON.stringify(proveedoresExtra));
+
+      document.getElementById('formProveedor').reset();
+      poblarListas();
+      renderProveedores();
+
+      const msg = document.getElementById('provMsg');
+      msg.textContent = `Proveedor "${nombre}" guardado. Ya puedes elegirlo en Registros y Filtros.`;
+      msg.classList.remove('hidden');
+    }
+
+    function editarTrabajo(rowId) {
+      const reg = registros.find(r => Number(r.row) === Number(rowId));
+      if (!reg) return;
+      irTab('registros');
+      abrirFormTrabajo(reg);
+    }
+
+    function toggleEstado(rowId) {
+      if (ocupado) return;
+      const reg = registros.find(r => Number(r.row) === Number(rowId));
+      if (!reg) return;
+      const nuevo = reg.estadoPago === 'Pagado' ? 'Pendiente' : 'Pagado';
+
+      if (esAppsScript()) {
+        setOcupado(true, 'Actualizando pago...');
+        google.script.run
+          .withSuccessHandler(() => cargarDatos())
+          .withFailureHandler(() => setOcupado(false, 'Error al actualizar'))
+          .actualizarEstadoPago(rowId, nuevo);
+      } else {
+        reg.estadoPago = nuevo;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+        renderAll();
+      }
+    }
+
+    function borrarTrabajo(rowId) {
+      if (ocupado || !confirm('¿Eliminar este trabajo de la planilla?')) return;
+      if (esAppsScript()) {
+        setOcupado(true, 'Eliminando trabajo...');
+        google.script.run
+          .withSuccessHandler(() => cargarDatos())
+          .withFailureHandler(() => setOcupado(false, 'Error al eliminar'))
+          .eliminarRegistro(rowId);
+      } else {
+        registros = registros.filter(r => Number(r.row) !== Number(rowId));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+        poblarListas();
+        renderAll();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, '&#96;');
+    }
+
+    cargarDatos();
+  </script>
+</body>
+</html>
